@@ -1,4 +1,5 @@
 {
-  "name": "TFA KlimaLogg pro BETA",
-  "render_readme": true
+  "name": "TFA KlimaLogg Pro",
+  "render_readme": true,
+  "homeassistant": "2025.1.0"
 }

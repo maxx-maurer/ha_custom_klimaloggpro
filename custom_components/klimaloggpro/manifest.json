@@ -1,15 +1,13 @@
 {
   "domain": "klimaloggpro",
-  "name": "klimaloggpro",
-  "version": "1.0.2",
+  "name": "TFA KlimaLogg Pro",
+  "codeowners": ["@maxx-maurer"],
   "config_flow": true,
-  "documentation": "https://www.home-assistant.io/integrations/klimaloggpro",
+  "documentation": "https://github.com/maxx-maurer/ha_custom_klimaloggpro",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/maxx-maurer/ha_custom_klimaloggpro/issues",
+  "loggers": ["kloggpro"],
   "requirements": ["kloggpro==0.0.4"],
-  "ssdp": [],
-  "zeroconf": [],
-  "homekit": {},
-  "dependencies": [],
-  "codeowners": [
-    "@z8i"
-  ]
+  "version": "2.0.0"
 }

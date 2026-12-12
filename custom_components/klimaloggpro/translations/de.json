@@ -1,38 +1,120 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "Gerät ist schon konfiguriert"
-        },
-        "error": {
-            "cannot_connect": "Failed to connect",
-            "invalid_auth": "Invalid authentication",
-            "unknown": "Unexpected error"
-        },
-        "step": {
-            "user": {
-                "data": {
-                    "name": "Name der Integration",
-                    "sensor_0temp": "Indoor Temp.",
-                    "sensor_0humid": "Indoor rel. Luftf.",
-                    "sensor_1temp": "Kanal 1 Temp.",
-                    "sensor_1humid": "Kanal 1 rel. Luftf.",
-                    "sensor_2temp": "Kanal 2 Temp.",
-                    "sensor_2humid": "Kanal 2 rel. Luftf.",
-                    "sensor_3temp": "Kanal 3 Temp.",
-                    "sensor_3humid": "Kanal 3 rel. Luftf.",
-                    "sensor_4temp": "Kanal 4 Temp.",
-                    "sensor_4humid": "Kanal 4 rel. Luftf.",
-                    "sensor_5temp": "Kanal 5 Temp.",
-                    "sensor_5humid": "Kanal 5 rel. Luftf.",
-                    "sensor_6temp": "Kanal 6 Temp.",
-                    "sensor_6humid": "Kanal 6 rel. Luftf.",
-                    "sensor_7temp": "Kanal 7 Temp.",
-                    "sensor_7humid": "Kanal 7 rel. Luftf.",
-                    "sensor_8temp": "Kanal 8 Temp.",
-                    "sensor_8humid": "Kanal 8 rel. Luftf."
-                }
-            }
+  "config": {
+    "step": {
+      "user": {
+        "title": "KlimaLogg Pro einrichten",
+        "description": "Den USB-Empfänger anschliessen und die Kanäle der Station auswählen. Falls keine Daten ankommen, die Taste 'USB' an der Station 3 Sekunden lang drücken.",
+        "data": {
+          "name": "Name",
+          "sensor_0temp": "Innen Temperatur",
+          "sensor_0humid": "Innen Luftfeuchtigkeit",
+          "sensor_1temp": "Kanal 1 Temperatur",
+          "sensor_1humid": "Kanal 1 Luftfeuchtigkeit",
+          "sensor_2temp": "Kanal 2 Temperatur",
+          "sensor_2humid": "Kanal 2 Luftfeuchtigkeit",
+          "sensor_3temp": "Kanal 3 Temperatur",
+          "sensor_3humid": "Kanal 3 Luftfeuchtigkeit",
+          "sensor_4temp": "Kanal 4 Temperatur",
+          "sensor_4humid": "Kanal 4 Luftfeuchtigkeit",
+          "sensor_5temp": "Kanal 5 Temperatur",
+          "sensor_5humid": "Kanal 5 Luftfeuchtigkeit",
+          "sensor_6temp": "Kanal 6 Temperatur",
+          "sensor_6humid": "Kanal 6 Luftfeuchtigkeit",
+          "sensor_7temp": "Kanal 7 Temperatur",
+          "sensor_7humid": "Kanal 7 Luftfeuchtigkeit",
+          "sensor_8temp": "Kanal 8 Temperatur",
+          "sensor_8humid": "Kanal 8 Luftfeuchtigkeit"
         }
+      }
     },
-    "title": "TFA KlimaLogg_pro"
+    "error": {
+      "name_too_short": "Der Name muss mindestens 3 Zeichen lang sein."
+    },
+    "abort": {
+      "single_instance_allowed": "Es kann nur ein KlimaLogg-Pro-Empfänger eingerichtet werden."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "indoor_battery": {
+        "name": "Batterie Innen"
+      },
+      "channel_battery": {
+        "name": "Kanal {channel} Batterie"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Innentemperatur",
+        "state_attributes": {
+          "min_temp": {
+            "name": "Minimum"
+          },
+          "min_temp_dt": {
+            "name": "Minimum um"
+          },
+          "max_temp": {
+            "name": "Maximum"
+          },
+          "max_temp_dt": {
+            "name": "Maximum um"
+          }
+        }
+      },
+      "channel_temperature": {
+        "name": "Kanal {channel} Temperatur",
+        "state_attributes": {
+          "min_temp": {
+            "name": "Minimum"
+          },
+          "min_temp_dt": {
+            "name": "Minimum um"
+          },
+          "max_temp": {
+            "name": "Maximum"
+          },
+          "max_temp_dt": {
+            "name": "Maximum um"
+          }
+        }
+      },
+      "indoor_humidity": {
+        "name": "Innenluftfeuchtigkeit",
+        "state_attributes": {
+          "min_humidity": {
+            "name": "Minimum"
+          },
+          "min_humidity_dt": {
+            "name": "Minimum um"
+          },
+          "max_humidity": {
+            "name": "Maximum"
+          },
+          "max_humidity_dt": {
+            "name": "Maximum um"
+          }
+        }
+      },
+      "channel_humidity": {
+        "name": "Kanal {channel} Luftfeuchtigkeit",
+        "state_attributes": {
+          "min_humidity": {
+            "name": "Minimum"
+          },
+          "min_humidity_dt": {
+            "name": "Minimum um"
+          },
+          "max_humidity": {
+            "name": "Maximum"
+          },
+          "max_humidity_dt": {
+            "name": "Maximum um"
+          }
+        }
+      },
+      "signal_quality": {
+        "name": "Signalqualität"
+      }
+    }
+  }
 }

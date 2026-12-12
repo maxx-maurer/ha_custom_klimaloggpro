@@ -1,38 +1,120 @@
 {
-    "config": {
-        "abort": {
-            "already_configured": "Device is already configured"
-        },
-        "error": {
-            "cannot_connect": "Failed to connect",
-            "invalid_auth": "Invalid authentication",
-            "unknown": "Unexpected error"
-        },
-        "step": {
-            "user": {
-                "data": {
-                    "name": "Name of Integration",
-                    "sensor_0temp": "Indoor temp.",
-                    "sensor_0humid": "Indoor humid.",
-                    "sensor_1temp": "Channel 1 temp.",
-                    "sensor_1humid": "Channel 1 humid.",
-                    "sensor_2temp": "Channel 2 temp.",
-                    "sensor_2humid": "Channel 2 humid.",
-                    "sensor_3temp": "Channel 3 temp.",
-                    "sensor_3humid": "Channel 3 humid.",
-                    "sensor_4temp": "Channel 4 temp.",
-                    "sensor_4humid": "Channel 4 humid.",
-                    "sensor_5temp": "Channel 5 temp.",
-                    "sensor_5humid": "Channel 5 humid.",
-                    "sensor_6temp": "Channel 6 temp.",
-                    "sensor_6humid": "Channel 6 humid.",
-                    "sensor_7temp": "Channel 7 temp.",
-                    "sensor_7humid": "Channel 7 humid.",
-                    "sensor_8temp": "Channel 8 temp.",
-                    "sensor_8humid": "Channel 8 humid."
-                }
-            }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up the KlimaLogg Pro",
+        "description": "Connect the USB transceiver, then choose the channels connected to your station. Hold the 'USB' button on the station for 3 seconds if no data arrives.",
+        "data": {
+          "name": "Name",
+          "sensor_0temp": "Indoor temperature",
+          "sensor_0humid": "Indoor humidity",
+          "sensor_1temp": "Channel 1 temperature",
+          "sensor_1humid": "Channel 1 humidity",
+          "sensor_2temp": "Channel 2 temperature",
+          "sensor_2humid": "Channel 2 humidity",
+          "sensor_3temp": "Channel 3 temperature",
+          "sensor_3humid": "Channel 3 humidity",
+          "sensor_4temp": "Channel 4 temperature",
+          "sensor_4humid": "Channel 4 humidity",
+          "sensor_5temp": "Channel 5 temperature",
+          "sensor_5humid": "Channel 5 humidity",
+          "sensor_6temp": "Channel 6 temperature",
+          "sensor_6humid": "Channel 6 humidity",
+          "sensor_7temp": "Channel 7 temperature",
+          "sensor_7humid": "Channel 7 humidity",
+          "sensor_8temp": "Channel 8 temperature",
+          "sensor_8humid": "Channel 8 humidity"
         }
+      }
     },
-    "title": "TFA KlimaLogg_pro"
+    "error": {
+      "name_too_short": "The name must have at least 3 characters."
+    },
+    "abort": {
+      "single_instance_allowed": "Only one KlimaLogg Pro transceiver can be set up."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "indoor_battery": {
+        "name": "Indoor battery"
+      },
+      "channel_battery": {
+        "name": "Channel {channel} battery"
+      }
+    },
+    "sensor": {
+      "indoor_temperature": {
+        "name": "Indoor temperature",
+        "state_attributes": {
+          "min_temp": {
+            "name": "Minimum"
+          },
+          "min_temp_dt": {
+            "name": "Minimum at"
+          },
+          "max_temp": {
+            "name": "Maximum"
+          },
+          "max_temp_dt": {
+            "name": "Maximum at"
+          }
+        }
+      },
+      "channel_temperature": {
+        "name": "Channel {channel} temperature",
+        "state_attributes": {
+          "min_temp": {
+            "name": "Minimum"
+          },
+          "min_temp_dt": {
+            "name": "Minimum at"
+          },
+          "max_temp": {
+            "name": "Maximum"
+          },
+          "max_temp_dt": {
+            "name": "Maximum at"
+          }
+        }
+      },
+      "indoor_humidity": {
+        "name": "Indoor humidity",
+        "state_attributes": {
+          "min_humidity": {
+            "name": "Minimum"
+          },
+          "min_humidity_dt": {
+            "name": "Minimum at"
+          },
+          "max_humidity": {
+            "name": "Maximum"
+          },
+          "max_humidity_dt": {
+            "name": "Maximum at"
+          }
+        }
+      },
+      "channel_humidity": {
+        "name": "Channel {channel} humidity",
+        "state_attributes": {
+          "min_humidity": {
+            "name": "Minimum"
+          },
+          "min_humidity_dt": {
+            "name": "Minimum at"
+          },
+          "max_humidity": {
+            "name": "Maximum"
+          },
+          "max_humidity_dt": {
+            "name": "Maximum at"
+          }
+        }
+      },
+      "signal_quality": {
+        "name": "Signal quality"
+      }
+    }
+  }
 }

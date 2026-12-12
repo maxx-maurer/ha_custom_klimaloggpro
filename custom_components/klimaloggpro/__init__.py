@@ -1,70 +1,84 @@
-"""The klimaloggpro integration."""
-import asyncio
+"""The TFA KlimaLogg Pro integration."""
+
+from __future__ import annotations
+
 import logging
-import voluptuous as vol
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.const import (
-    EVENT_HOMEASSISTANT_STOP
-)
+from homeassistant.const import EVENT_HOMEASSISTANT_STOP, Platform
+from homeassistant.core import Event, HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 
-from .const import DOMAIN
-
-import kloggpro.klimalogg
+from .coordinator import KlimaLoggConfigEntry, KlimaLoggCoordinator
 
 _LOGGER = logging.getLogger(__name__)
 
-CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({})}, extra=vol.ALLOW_EXTRA)
-
-PLATFORMS = ["sensor"] #KlimaLogg provides some temperature and humidity sensors
-
-async def async_setup(hass: HomeAssistant, config: dict):
-    """Set up the klimaloggpro component."""
-    hass.data.setdefault(DOMAIN, {}) 
-                    # Needed to create the entry for this component inside the hass object, 
-                    # without it, it is not possible to store data across this integration?
-    return True
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
-    """Set up klimaloggpro from a config entry."""
-    hass.data[DOMAIN][entry.entry_id] = entry.data # not sure, if this is needed...
-    
-    loop = asyncio.get_event_loop()
-    kldr = await loop.run_in_executor(None, kloggpro.klimalogg.KlimaLoggDriver)
+def _start_driver():
+    """Open the USB transceiver and start the driver's radio thread.
 
-    hass.data[DOMAIN]["kldr"] = kldr
-    await loop.run_in_executor(None, kldr.clear_wait_at_start) # necessary from the klimalogg-driver
-    _LOGGER.info("Driver set up and started, push 'USB' Button on Logger now!")
+    Blocking: runs in the executor.
+    """
+    # Imported here so that a missing or broken library only affects this
+    # integration's setup and not the import of the whole package.
+    from kloggpro.klimalogg import KlimaLoggDriver  # noqa: PLC0415
 
+    driver = KlimaLoggDriver()
+    driver.clear_wait_at_start()
+    return driver
+
+
+def _stop_driver(driver) -> None:
+    """Stop the radio thread and release the USB transceiver (blocking)."""
+    if getattr(driver, "_service", None) is None:
+        return  # already stopped
+    driver.shutDown()
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: KlimaLoggConfigEntry) -> bool:
+    """Set up KlimaLogg Pro from a config entry."""
+    try:
+        driver = await hass.async_add_executor_job(_start_driver)
+    except Exception as err:
+        # Typically "Unable to find transceiver on USB" or a USB permission
+        # problem. Home Assistant retries the setup later on its own.
+        raise ConfigEntryNotReady(
+            f"Cannot start the KlimaLogg Pro USB transceiver: {err}"
+        ) from err
+
+    transceiver_id = driver.get_transceiver_id()
+    if transceiver_id is None:
+        await hass.async_add_executor_job(_stop_driver, driver)
+        raise ConfigEntryNotReady("The USB transceiver did not report its ID")
+
+    coordinator = KlimaLoggCoordinator(hass, entry, driver, transceiver_id)
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except Exception:
+        await hass.async_add_executor_job(_stop_driver, driver)
+        raise
+    entry.runtime_data = coordinator
+
+    async def _async_stop_driver(_event: Event | None = None) -> None:
+        await hass.async_add_executor_job(_stop_driver, driver)
+
+    # Release the USB interface on shutdown and on unload/reload.
+    entry.async_on_unload(
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, _async_stop_driver)
+    )
+    entry.async_on_unload(_async_stop_driver)
+
+    _LOGGER.info(
+        "KlimaLogg Pro transceiver %s started; if no data arrives, hold the "
+        "'USB' button on the station for 3 seconds",
+        transceiver_id,
+    )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
-    def shutdown(event):
-        _LOGGER.info("Just before shutdown, KlimaLoggDriver will get shut down.")
-        hass.data[DOMAIN]["kldr"].shutDown() # releases the USB interface!
-    
-    # saw this below in the devolo_home_control integration - is it reasonable to store the listener?
-    #hass.data[DOMAIN][entry.entry_id]["listener"] = hass.bus.async_listen_once(
-    hass.bus.async_listen_once(
-        EVENT_HOMEASSISTANT_STOP, shutdown
-    )
-
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry):
-    """Unload a config entry."""
-    hass.data[DOMAIN]["kldr"].shutDown()
-    unload_ok = all(
-        await asyncio.gather(
-            *[
-                hass.config_entries.async_forward_entry_unload(entry, component)
-                for component in PLATFORMS
-            ]
-        ),    
-    )
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id)
+async def async_unload_entry(hass: HomeAssistant, entry: KlimaLoggConfigEntry) -> bool:
+    """Unload a config entry; the driver is stopped by the on_unload callback."""
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
-    return unload_ok

@@ -2,11 +2,26 @@
 
 TFA KlimaLogg Pro custom component to use with Home Assistant.
 
-## Experimental! Prototype!
+## Version 2 (fork of [harrymayr](https://github.com/harrymayr/ha_custom_klimaloggpro) / [z8i](https://github.com/z8i/ha_custom_klimaloggpro))
+
+Changes compared to 1.0.2:
+
+* Works with Home Assistant 2027.5 and later (no deprecated config-flow constants).
+* No more errors in the log at startup (before the station sent its first data).
+* Numeric states with device class, unit and state class, so long-term statistics work.
+* A sensor that loses its radio link becomes `unavailable` on its own; if the whole station
+  sends nothing for 5 minutes, all entities become `unavailable`.
+* New entities: one battery binary sensor per channel (on = battery low) and a
+  signal-quality diagnostic sensor.
+* Device shows manufacturer and model; diagnostics download is available.
+* If the USB transceiver is missing at startup, Home Assistant retries the setup.
+* The driver is stopped cleanly on reload, unload and shutdown.
+* Existing unique IDs are unchanged: updating from 1.x keeps entity IDs, names and history.
+
 
 # Installation
 Use HACS and add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories) of category Integration.
-URL: ```https://github.com/z8i/ha_custom_klimaloggpro```
+URL: ```https://github.com/maxx-maurer/ha_custom_klimaloggpro```
 
 Installation steps:
 
@@ -54,4 +69,4 @@ To check for success:
 # More Info
 This integration uses [kloggpro-Module](https://github.com/z8i/kloggpro) from [PyPI](https://pypi.org/project/kloggpro).
 
-Do you like to test this integration? Please do! Let me know, if it works, or raise an [issue](https://github.com/z8i/ha_custom_klimaloggpro/issues)
+Do you like to test this integration? Please do! Let me know, if it works, or raise an [issue](https://github.com/maxx-maurer/ha_custom_klimaloggpro/issues)
