@@ -18,8 +18,13 @@ Changes compared to 1.0.2:
 * The driver is stopped cleanly on reload, unload and shutdown.
 * Existing unique IDs are unchanged: updating from 1.x keeps entity IDs, names and history.
 
-2.0.1: temperature and humidity sensors keep the 1.x naming style, so names you set show
-without the device name in front (Home Assistant 2026.12+); data is read every 30 s as in 1.x.
+2.0.1: data is read every 30 s as in 1.x, so a value flickering between two readings does not
+trigger automations several times a minute.
+
+Note on names: since Home Assistant 2026.12, every entity name is shown as device name + entity
+name. Version 1.x gave the device no name, so after updating, a name like "Temperature Balcony"
+shows as "Klimalogg Temperature Balcony". Rename the entities (e.g. to "Balcony temperature") or
+the device if you prefer other wording.
 
 
 # Installation
