@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/maxx-maurer/ha_custom_klimaloggpro/issues",
   "loggers": ["kloggpro"],
   "requirements": ["kloggpro==0.0.4"],
-  "version": "2.0.0"
+  "version": "2.0.1"
 }

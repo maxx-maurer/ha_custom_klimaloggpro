@@ -74,6 +74,13 @@ async def test_setup_keeps_entities_and_device(hass: HomeAssistant, fake_driver)
     assert device.model == "KlimaLogg Pro"
     assert device.name == "Klimalogg"
 
+    # A user-set name shows exactly as entered (no device-name prefix).
+    ent_reg = er.async_get(hass)
+    ent_reg.async_update_entity("sensor.temperature_1", name="Temperature Balcony")
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.temperature_1").attributes["friendly_name"] == "Temperature Balcony"
+    assert ent_reg.async_get("sensor.temperature_1").has_entity_name is False
+
     state = hass.states.get("sensor.indoor_temperature_0")
     assert state.state == "23.1"
     assert state.attributes["unit_of_measurement"] == "°C"
@@ -124,7 +131,7 @@ async def test_startup_without_data_has_no_errors(
 
     # First data arrives
     fake_driver.instances[0].set_values(make_values())
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
     await hass.async_block_till_done()
     assert hass.states.get("sensor.temperature_1").state == "12.3"
 
@@ -134,7 +141,7 @@ async def test_channel_lost_only_that_channel_unavailable(
 ) -> None:
     await _setup(hass, fake_driver)
     fake_driver.instances[0].set_values(make_values(Temp1=81.1, Humidity1=110.0))
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
     await hass.async_block_till_done()
     assert hass.states.get("sensor.temperature_1").state == STATE_UNAVAILABLE
     assert hass.states.get("sensor.humidity_1").state == STATE_UNAVAILABLE
@@ -144,7 +151,7 @@ async def test_channel_lost_only_that_channel_unavailable(
 async def test_out_of_range_is_unknown(hass: HomeAssistant, fake_driver) -> None:
     await _setup(hass, fake_driver)
     fake_driver.instances[0].set_values(make_values(Temp3=136.0))
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
     await hass.async_block_till_done()
     assert hass.states.get("sensor.temperature_3").state == "unknown"
 
@@ -152,12 +159,12 @@ async def test_out_of_range_is_unknown(hass: HomeAssistant, fake_driver) -> None
 async def test_stale_data_makes_all_unavailable(hass: HomeAssistant, fake_driver) -> None:
     await _setup(hass, fake_driver)
     fake_driver.instances[0].set_values(make_values(timestamp=int(time.time()) - 600))
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=11))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=31))
     await hass.async_block_till_done()
     assert hass.states.get("sensor.indoor_temperature_0").state == STATE_UNAVAILABLE
     # Recovers
     fake_driver.instances[0].set_values(make_values())
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=22))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=62))
     await hass.async_block_till_done()
     assert hass.states.get("sensor.indoor_temperature_0").state == "23.1"
 
@@ -240,5 +247,10 @@ async def test_entity_names(hass: HomeAssistant, fake_driver) -> None:
     assert hass.states.get("sensor.klimalogg_signal_quality") is not None
     assert hass.states.get("sensor.klimalogg_channel_1_temperature").state == "12.3"
     assert hass.states.get("sensor.klimalogg_indoor_humidity") is not None
+    ent_reg = er.async_get(hass)
+    entry = ent_reg.async_get("sensor.klimalogg_channel_1_temperature")
+    assert entry.has_entity_name is False
+    assert entry.original_name == "Klimalogg Channel 1 temperature"
+    assert ent_reg.async_get("sensor.klimalogg_signal_quality").has_entity_name
     assert hass.states.get("binary_sensor.klimalogg_channel_2_battery").state == "on"
     assert hass.states.get("binary_sensor.klimalogg_indoor_battery").state == "off"

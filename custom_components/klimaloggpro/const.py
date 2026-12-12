@@ -14,7 +14,10 @@ CONF_TEMP = "sensor_{}temp"
 CONF_HUMID = "sensor_{}humid"
 
 # The driver refreshes its copy of the current data about every 10 seconds.
-UPDATE_INTERVAL = timedelta(seconds=10)
+# Reading it every 30 seconds (as version 1.x did) is fresh enough and avoids
+# passing on every flicker between two values (e.g. 23.1 / 23.2), which would
+# trigger automations such as thermostat calibrations several times a minute.
+UPDATE_INTERVAL = timedelta(seconds=30)
 
 # Without new data from the station for this long, every entity is
 # unavailable (the driver uses the same 5 minutes before it logs "no data").

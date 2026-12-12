@@ -18,6 +18,9 @@ Changes compared to 1.0.2:
 * The driver is stopped cleanly on reload, unload and shutdown.
 * Existing unique IDs are unchanged: updating from 1.x keeps entity IDs, names and history.
 
+2.0.1: temperature and humidity sensors keep the 1.x naming style, so names you set show
+without the device name in front (Home Assistant 2026.12+); data is read every 30 s as in 1.x.
+
 
 # Installation
 Use HACS and add this repository as a [custom repository](https://hacs.xyz/docs/faq/custom_repositories) of category Integration.

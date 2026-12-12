@@ -36,7 +36,31 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-class KlimaLoggTemperatureSensor(KlimaLoggChannelEntity, SensorEntity):
+class _LegacyNamedSensor(KlimaLoggChannelEntity, SensorEntity):
+    """Temperature and humidity sensors keep the naming style of version 1.x.
+
+    With has_entity_name, Home Assistant (2026.12+) puts the device name in
+    front of a name the user has set ("Klimalogg Temperature Balcony"). These
+    sensors existed before and usually carry user-set names, so their name is
+    a complete name instead, and a user-set name shows exactly as entered.
+    """
+
+    _attr_has_entity_name = False
+
+    def __init__(
+        self,
+        coordinator: KlimaLoggCoordinator,
+        unique_suffix: str,
+        channel: int,
+        what: str,
+    ) -> None:
+        """Initialize the sensor."""
+        super().__init__(coordinator, unique_suffix, channel)
+        place = "Indoor" if channel == 0 else f"Channel {channel}"
+        self._attr_name = f"{coordinator.config_entry.title} {place} {what}"
+
+
+class KlimaLoggTemperatureSensor(_LegacyNamedSensor):
     """Temperature of one channel."""
 
     _attr_device_class = SensorDeviceClass.TEMPERATURE
@@ -46,7 +70,7 @@ class KlimaLoggTemperatureSensor(KlimaLoggChannelEntity, SensorEntity):
 
     def __init__(self, coordinator: KlimaLoggCoordinator, channel: int) -> None:
         """Initialize the sensor."""
-        super().__init__(coordinator, f"temp{channel}", channel)
+        super().__init__(coordinator, f"temp{channel}", channel, "temperature")
         self._attr_translation_key = (
             "indoor_temperature" if channel == 0 else "channel_temperature"
         )
@@ -73,7 +97,7 @@ class KlimaLoggTemperatureSensor(KlimaLoggChannelEntity, SensorEntity):
         }
 
 
-class KlimaLoggHumiditySensor(KlimaLoggChannelEntity, SensorEntity):
+class KlimaLoggHumiditySensor(_LegacyNamedSensor):
     """Relative humidity of one channel."""
 
     _attr_device_class = SensorDeviceClass.HUMIDITY
@@ -83,7 +107,7 @@ class KlimaLoggHumiditySensor(KlimaLoggChannelEntity, SensorEntity):
 
     def __init__(self, coordinator: KlimaLoggCoordinator, channel: int) -> None:
         """Initialize the sensor."""
-        super().__init__(coordinator, f"humidity{channel}", channel)
+        super().__init__(coordinator, f"humidity{channel}", channel, "humidity")
         self._attr_translation_key = (
             "indoor_humidity" if channel == 0 else "channel_humidity"
         )
